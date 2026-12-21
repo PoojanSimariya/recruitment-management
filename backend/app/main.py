@@ -1,22 +1,21 @@
-﻿from fastapi import FastAPI
+﻿
+from fastapi import FastAPI
 
 from app.routes.auth import router as auth_router
-
+from app.routes.positions import router as positions_router
+from app.routes.candidates import router as candidates_router
 
 app = FastAPI(
     title="Recruitment Management System",
     description="Backend APIs for recruitment process management",
-    version="1.0.0",
+    version="1.0.0"
 )
 
-app.include_router(
-    auth_router,
-    prefix="/api/v1"
-)
+app.include_router(auth_router, prefix="/api/v1")
+app.include_router(positions_router, prefix="/api/v1")
+app.include_router(candidates_router, prefix="/api/v1")
 
 
 @app.get("/")
 def root():
-    return {
-        "message": "Recruitment Management API is running"
-    }
+    return {"message": "Recruitment Management API is running"}
