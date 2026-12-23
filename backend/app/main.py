@@ -5,6 +5,7 @@ from app.routes.screening import router as screening_router
 from app.routes.auth import router as auth_router
 from app.routes.positions import router as positions_router
 from app.routes.candidates import router as candidates_router
+from app.routes.interviews import router as interviews_router
 
 app = FastAPI(
     title="Recruitment Management System",
@@ -18,7 +19,7 @@ app.include_router(candidates_router, prefix="/api/v1")
 
 app.include_router(applications_router, prefix="/api/v1")
 app.include_router(screening_router, prefix="/api/v1")
-
+app.include_router(interviews_router, prefix="/api/v1")
 
 @app.get("/")
 def root():
