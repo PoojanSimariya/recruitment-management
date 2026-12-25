@@ -4,6 +4,9 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 from app.models.position import PositionSkill
+from app.models.notification import Notification
+from app.models.application import Application
+from app.models.position import Position
 
 from app.models.interview import (
     ApplicationRound,
@@ -172,6 +175,28 @@ def schedule_interview(db, data):
     )
 
     db.add(interview)
+    db.flush()
+
+    application = db.get(
+        Application,
+        application_round.application_id
+    )
+
+    position = db.get(Position, application.position_id)
+
+    if position:
+        db.add(
+            Notification(
+                user_id=position.created_by,
+                title="Interview Scheduled",
+                message=(
+                    f"An interview has been scheduled for "
+                    f"application #{application.id}."
+                ),
+                notification_type="Interview"
+            )
+        )
+
     db.commit()
     db.refresh(interview)
 
@@ -241,6 +266,16 @@ def assign_interview_panel(db, interview_id, interviewer_ids):
                 InterviewPanel(
                     interview_id=interview_id,
                     interviewer_id=interviewer_id,
+                )
+            )
+            db.add(
+                Notification(
+                    user_id=interviewer_id,
+                    title="Interview Panel Assignment",
+                    message=(
+                        f"You have been assigned to interview #{interview_id}."
+                    ),
+                    notification_type="Interview"
                 )
             )
 

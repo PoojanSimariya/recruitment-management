@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from app.models.application import Application
 from app.models.notification import ApplicationStatusHistory
 from app.repositories import application_repository
+from app.models.notification import Notification
+from app.models.position import Position
 
 
 ALLOWED_STATUSES = {
@@ -139,6 +141,20 @@ def update_application_status(
 
     try:
         db.add(history)
+        position = db.get(Position, application.position_id)
+
+        if position:
+            db.add(
+                Notification(
+                    user_id=position.created_by,
+                    title="Application Status Updated",
+                    message=(
+                        f"Application #{application.id} status changed "
+                        f"from {old_status} to {new_status}."
+                    ),
+                    notification_type="Application"
+                )
+            )
         db.commit()
 
         return application_repository.get_application_by_id(
